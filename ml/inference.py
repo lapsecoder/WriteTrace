@@ -37,6 +37,7 @@ import pandas as pd
 from .explain import format_explanation, load_reference, local_contributions, phrase
 from .experiments.phase3 import FINAL_DIR, load_final
 from .features.extract import FEATURE_FAMILIES, extract_many, split_sentences
+from .preprocessing.dialogue import is_numbered_dialogue
 from .preprocessing.normalize import looks_english, normalize_text, word_count
 from .segmentation import (DEFAULT_POLICY, SegmentationPolicy, Segment,
                            coverage_report, segment_text)
@@ -442,6 +443,11 @@ class Predictor:
                 f"mixed band [{band[0]}, {band[1]}]"
                 + (f" where observed validation accuracy was only {acc}"
                    if acc is not None else ""))
+        if is_numbered_dialogue(nt):
+            warnings.append(
+                "This looks like a transcript. Repeated speaker labels and "
+                "short turns can make human dialogue look machine-generated. "
+                "Treat this estimate with extra caution.")
         if not looks_english(nt):
             warnings.append(
                 "input does not appear to be English; WriteTrace was trained "

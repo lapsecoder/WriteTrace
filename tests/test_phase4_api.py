@@ -301,3 +301,13 @@ def test_submitted_text_is_never_logged(client, caplog):
     assert r.status_code == 200
     assert canary[:24] not in caplog.text
     assert canary[:24] not in r.text
+
+
+def test_numbered_dialogue_warns_without_changing_model_input(client):
+    text = "Speaker 1: " + NORMAL_TEXT + "\nSpeaker 2: Let me know how it goes."
+    result = _analyze(client, text, include_signals=False).json()
+    assert any("transcript" in warning for warning in result["warnings"])
+    assert result["text_length"]["characters"] == len(text)
+    assert result["machine_probability"] == round(client.app.state.predictor.score(text), 6)
+    ordinary = _analyze(client, NORMAL_TEXT, include_signals=False).json()
+    assert not any("transcript" in warning for warning in ordinary["warnings"])
