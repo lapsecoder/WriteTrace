@@ -1,3 +1,4 @@
+import { bindParagraphs } from "./paragraphs";
 import { bindComparison } from "./compare";
 import { bindDNA, profile } from "./dna";
 import { bindImport } from "./documents";
@@ -9,11 +10,6 @@ import type { AnalyzeResponse } from "./types";
 
 const words = (s: string) =>
   s.toLowerCase().match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu) ?? [];
-const sentences = (s: string) =>
-  s
-    .split(/[.!?。！？\n]+/)
-    .map(words)
-    .filter((a) => a.length);
 export function metrics(text: string, analysis = profile(text)) {
   const tokens = words(text),
     n = tokens.length,
@@ -114,7 +110,7 @@ export function initDesk() {
     )) {
       if (id !== "sentences") byId(id).textContent = String(value);
     }
-    byId<HTMLButtonElement>("patterns").disabled = !textarea.value.trim();
+    byId<HTMLButtonElement>("patterns").disabled = !dna.words;
   };
   const workspace = new AnalyzeWorkspace(
     {
@@ -217,16 +213,5 @@ export function initDesk() {
       "aria-pressed",
       String(document.documentElement.classList.toggle("dark")),
     );
-  byId("patterns").onclick = () => {
-    const container = byId("passages");
-    container.replaceChildren();
-    for (const line of textarea.value.split(/\n+/).filter((s) => s.trim())) {
-      const p = document.createElement("p");
-      p.textContent = line;
-      if (sentences(line).some((words) => words.length >= 25))
-        p.className = "long";
-      container.append(p);
-    }
-    byId<HTMLDialogElement>("paragraphs").showModal();
-  };
+  bindParagraphs(textarea, updateDNA);
 }
