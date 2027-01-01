@@ -66,3 +66,9 @@ describe("validateText", () => {
     expect(validateText("a").ok).toBe(true);
   });
 });
+it("counts astral characters once at the API limit", () => {
+  const text = "😀".repeat(MAX_TEXT_CHARS);
+  expect(textStats(text).characters).toBe(MAX_TEXT_CHARS);
+  expect(validateText(text).ok).toBe(true);
+  expect(validateText(text + "a").code).toBe("too_long");
+});

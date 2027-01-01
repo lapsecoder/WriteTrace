@@ -1,0 +1,34 @@
+<section id="dna" aria-labelledby="dna-heading">
+  <div class="flex items-baseline justify-between gap-2">
+    <h3 id="dna-heading" class="font-display text-[1.75rem]">Writing DNA</h3>
+    <span class="micro text-verdigris">Live · local</span>
+  </div>
+  <p id="dna-empty" class="my-5 text-ink-soft"></p>
+  <div id="dna-content" hidden>
+    <dl class="dna-stats">
+      <div><dt>Sentences</dt><dd id="dna-total"></dd></div>
+      <div><dt>Unique word ratio</dt><dd id="dna-variety"></dd></div>
+      <div><dt>Words per sentence</dt><dd id="dna-average"></dd></div>
+      <div><dt>Length variation</dt><dd id="dna-spread"></dd></div>
+    </dl>
+    <div class="dna-modes" role="group" aria-label="Explore writing patterns">
+      <button type="button" data-mode="rhythm">Rhythm</button>
+      <button type="button" data-mode="vocabulary">Vocabulary</button>
+      <button type="button" data-mode="structure">Structure</button>
+      <button type="button" data-mode="marks">Punctuation</button>
+    </div>
+    <p id="dna-note" class="my-3 text-sm text-graphite"></p>
+    <div id="plot"></div>
+    <p id="dna-selection" class="mt-2 text-sm text-seal" role="status"></p>
+    <div id="dna-pages" hidden>
+      <button id="dna-back" type="button">Previous</button>
+      <span id="dna-range"></span>
+      <button id="dna-next" type="button">Next</button>
+    </div>
+    <details class="text-sm text-graphite mt-4">
+      <summary class="cursor-pointer">How to read these numbers</summary>
+      <p class="mt-2">The unique word ratio counts distinct words divided by total words, ignoring case. It often falls in longer texts. Length variation is the standard deviation of sentence lengths in words. Larger values mean a wider mix of short and long sentences.</p>
+      <p class="mt-2">Sentence boundaries are estimated using English conventions. Punctuation counts include abbreviations and decimals. These patterns describe style and cannot establish authorship.</p>
+    </details>
+  </div>
+</section>

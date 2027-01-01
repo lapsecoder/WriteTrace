@@ -45,16 +45,16 @@ function signalRow(s: Signal): string {
         : "no measurable shift";
   return `
     <li class="py-4" data-signal="${escapeHtml(s.signal)}" data-direction="${escapeHtml(s.direction)}">
-      <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <details open><summary class="cursor-pointer">
         <p class="font-display text-[1.0625rem] text-ink">${escapeHtml(s.label)}</p>
         <p class="micro ${dirClass}">${dirLabel} · ${escapeHtml(formatSigned(s.contribution))}</p>
-      </div>
+      </summary>
       <p class="mt-1 font-mono text-[0.75rem] text-graphite">
         ${escapeHtml(s.signal)} · ${escapeHtml(s.family)} · observed ${escapeHtml(formatFeatureValue(s.value))} · train median ${escapeHtml(formatFeatureValue(s.reference_median))}
       </p>
       <p class="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">${escapeHtml(s.interpretation)}</p>
       <p class="mt-1.5 text-[0.8125rem] italic leading-relaxed text-graphite">${escapeHtml(s.caveat)}</p>
-    </li>`;
+    </details></li>`;
 }
 
 function signalsBlock(signals: Signal[]): string {

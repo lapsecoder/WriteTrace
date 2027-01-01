@@ -1,4 +1,6 @@
 ---
+import "../styles/desk.css";
+import WritingDNA from "../components/WritingDNA.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Masthead from "../components/Masthead.astro";
 import Disclaimer from "../components/Disclaimer.astro";
@@ -72,20 +74,23 @@ import Disclaimer from "../components/Disclaimer.astro";
         <form
           id="analyze-form"
           class="sheet grain p-5 sm:p-7"
+          method="post"
           novalidate
           data-testid="analyze-form"
         >
-          <label class="micro micro--ink" for="text-input">
-            text under examination
-          </label>
-          <p class="mt-2 text-[0.875rem] leading-relaxed text-graphite">
-            Up to 30,000 characters. Multi-paragraph text is fine; WriteTrace
-            submits it exactly as written, without rewriting it.
-          </p>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <label class="micro micro--ink" for="text-input">Text under examination</label>
+            <input type="file" hidden id="document-file" accept=".pdf,.docx,.txt,.md,.markdown" />
+            <button class="btn btn--ghost" type="button" id="import-file">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V3M6 9l6-6 6 6M3 15v6h18v-6"/></svg>
+              Import document
+            </button>
+          </div>
+          <p class="mt-3 text-sm text-graphite">Drop a PDF, DOCX, TXT or Markdown file here. Up to 10 MB and 30,000 characters. Import runs in your browser.</p>
+          <p id="import-status" class="text-sm text-seal break-words" role="status"></p>
 
           <textarea
             id="text-input"
-            name="text"
             class="field mt-4 min-h-[19rem]"
             placeholder="Paste or write the text you want to examine…"
             spellcheck="false"
@@ -149,42 +154,37 @@ import Disclaimer from "../components/Disclaimer.astro";
             data-testid="status"
           >
           </p>
+          <button class="btn btn--ghost" type="button" id="cancel" hidden>Cancel analysis</button>
+          <details class="mt-4 rule-top pt-4">
+            <summary class="micro cursor-pointer">Writing tools &amp; settings</summary>
+            <dl class="mt-4 grid grid-cols-2 gap-3">
+              <div><dt>Word count</dt><dd id="dna-words"></dd></div>
+              <div><dt>Unique words</dt><dd id="unique"></dd></div>
+              <div><dt>Reading time</dt><dd id="time"></dd></div>
+              <div><dt>Reading ease</dt><dd id="ease"></dd></div>
+            </dl>
+            <p class="my-4 text-sm text-graphite">Reading time assumes 200 words per minute. Higher English Flesch scores suggest easier reading. Both are estimates.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="btn btn--ghost" id="patterns">Paragraphs</button>
+              <button type="button" class="btn btn--ghost" id="history">History</button>
+              <button type="button" class="btn btn--ghost" id="theme" aria-pressed="false">Dark mode</button>
+            </div>
+          </details>
         </form>
 
-        <aside class="sheet p-5 sm:p-6" aria-labelledby="privacy-heading">
-          <h3 id="privacy-heading" class="micro">handling of your text</h3>
-          <p class="mt-4 text-[0.9375rem] leading-relaxed text-ink-soft">
-            This page keeps your text in memory only. It is not written to
-            browser storage, not added to the URL, and not sent to analytics or
-            any third-party service.
-          </p>
-          <p class="mt-3 text-[0.9375rem] leading-relaxed text-ink-soft">
-            It is sent to the WriteTrace backend configured for this build
-            (<code class="font-mono text-[0.8125rem]">PUBLIC_WRITETRACE_API_BASE</code>,
-            defaulting to the local server at <code class="font-mono text-[0.8125rem]">127.0.0.1:8000</code>)
-            for analysis. WriteTrace's backend is stateless and does not
-            intentionally persist submitted text.
-          </p>
-          <p class="mt-3 text-[0.9375rem] leading-relaxed text-graphite">
-            If you point this build at a remote backend, your text goes to that
-            machine — review the configured URL before submitting anything
-            sensitive.
-          </p>
-
-          <div class="mt-6 rule-top pt-5">
-            <h3 class="micro">not available yet</h3>
-            <p class="mt-3 text-[0.9375rem] leading-relaxed text-ink-soft">
-              Paragraph-level readings are deliberately absent. A dedicated
-              segment model was trained and evaluated, and it did not prove
-              reliable enough outside the training distribution to justify
-              showing per-paragraph verdicts.
-            </p>
-          </div>
+        <aside class="sheet min-w-0 self-start p-5 sm:p-6" aria-label="Writing insights">
+          <WritingDNA />
+          <details class="mt-6 rule-top pt-4 text-[0.9375rem] text-ink-soft">
+            <summary class="micro cursor-pointer">Privacy &amp; document handling</summary>
+            <p class="mt-3">Files stay on your device. Only choosing Analyse text sends the editor text to the configured WriteTrace server. It processes the text without intentionally saving it. Optional history stores dates, word counts and results in this browser.</p>
+            <p class="mt-3">Check the imported text before analysing. PDF import reads selectable text on up to 100 pages. Word import reads the document body. Markdown keeps its original syntax. Use UTF-8 for plain text.</p>
+          </details>
         </aside>
       </div>
 
       <!-- results mount -->
       <div class="mt-10" data-testid="results-root">
+        <button type="button" class="btn mb-4" id="download" hidden>Download report</button>
         <div id="results" data-results hidden></div>
         <div
           id="error"
@@ -260,79 +260,19 @@ import Disclaimer from "../components/Disclaimer.astro";
       </p>
     </div>
   </footer>
+<dialog id="past" aria-labelledby="pastTitle">
+  <h2 id="pastTitle">Analysis history</h2>
+  <label><input id="remember" type="checkbox"/> Save summaries in this browser</label>
+  <p>Anyone using this profile can see the last 10 dates, word counts and results. Your text is excluded. Turning this off deletes saved summaries.</p>
+  <ol id="entries"></ol><button id="erase">Delete history</button>
+</dialog>
+<dialog id="paragraphs" aria-labelledby="paraTitle">
+  <h2 id="paraTitle">Paragraphs</h2>
+  <p>Highlighted paragraphs contain a sentence of 25 words or more. This reading aid makes no prediction about authorship.</p>
+  <div id="passages"></div>
+</dialog>
 </BaseLayout>
-
 <script>
-  import { AnalyzeWorkspace } from "../lib/workspace";
-  import { renderResult } from "../lib/render-result";
-
-  const form = document.getElementById("analyze-form") as HTMLFormElement | null;
-  const textarea = document.getElementById("text-input") as HTMLTextAreaElement | null;
-  const submit = document.getElementById("analyze-submit") as HTMLButtonElement | null;
-  const counter = document.querySelector<HTMLElement>("[data-counter]");
-  const validation = document.querySelector<HTMLElement>("[data-validation]");
-  const status = document.querySelector<HTMLElement>("[data-status]");
-  const results = document.getElementById("results");
-  const errorBox = document.getElementById("error");
-  const errorMessage = document.querySelector<HTMLElement>("[data-error-message]");
-  const errorDetail = document.querySelector<HTMLElement>("[data-error-detail]");
-
-  if (
-    form &&
-    textarea &&
-    submit &&
-    counter &&
-    validation &&
-    status &&
-    results &&
-    errorBox &&
-    errorMessage &&
-    errorDetail
-  ) {
-    const workspace = new AnalyzeWorkspace(
-      {
-        form,
-        textarea,
-        submit,
-        counter,
-        validation,
-        status,
-        results,
-        error: errorBox,
-        errorMessage,
-        errorDetail,
-        example: document.getElementById("load-example") as HTMLButtonElement,
-        clear: document.getElementById("clear-text") as HTMLButtonElement,
-      },
-      {
-        // Renderer keeps the markup identical to the Astro component output.
-        send: async (payload, signal) => {
-          const { analyze } = await import("../lib/api");
-          return analyze(payload, signal);
-        },
-      },
-    );
-
-    // Render results into the mount point when the controller reaches a
-    // terminal state. The error box is NOT handled here: the controller owns
-    // its message/detail text, and doing it in both places left the page
-    // writing into nodes the controller had already detached (defect D1).
-    const render = () => {
-      const state = workspace.currentState;
-      if (state.kind === "done") {
-        results.innerHTML = "";
-        results.appendChild(renderResult(state.result));
-      }
-    };
-
-    const originalSubmit = workspace.submit.bind(workspace);
-    workspace.submit = async () => {
-      const state = await originalSubmit();
-      render();
-      return state;
-    };
-
-    // Submit via the form event already bound inside the controller.
-    void workspace;
-  }
+  import { initDesk } from "../lib/desk";
+  initDesk();
 </script>

@@ -1,0 +1,187 @@
+:root.dark {
+  color-scheme: dark;
+  --color-paper: #16130f;
+  --surface: #211d17;
+  --color-ink: #f4f0e6;
+  --color-ink-soft: #d6cfbd;
+  --color-rule: #494136;
+  --color-graphite: #b9b09a;
+  --color-verdigris: #a3c3b7;
+  --color-paper-deep: #302a22;
+  --color-seal: #e59688;
+}
+
+.dark .field,
+.dark .field:focus {
+  background: var(--color-paper);
+}
+.btn[hidden] {
+  display: none;
+}
+dialog {
+  margin: auto;
+  width: min(92%, 36rem);
+  max-height: 85dvh;
+  padding: 1.75rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border: 1px solid var(--color-rule);
+}
+dialog::backdrop {
+  background: #16130f7a;
+}
+dialog > * + *,
+dialog li {
+  display: block;
+  margin-top: 1rem;
+}
+dialog h2 {
+  font-size: 1.5rem;
+}
+#passages p {
+  padding: 1rem;
+}
+#passages .long {
+  border-left: 3px solid var(--color-seal);
+  background: var(--color-paper-deep);
+}
+#results summary p:first-child {
+  display: inline;
+}
+
+#analyze-form {
+  min-width: 0;
+}
+#analyze-form.dragging {
+  outline: 2px dashed var(--color-seal);
+  outline-offset: 4px;
+}
+#import-status:not(:empty) {
+  margin-top: 0.65rem;
+  overflow-wrap: anywhere;
+}
+.dna-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 1.25rem 0;
+  padding: 1rem 0;
+  border-block: 1px solid var(--color-rule);
+}
+.dna-stats dt {
+  font-size: 0.875rem;
+  color: var(--color-graphite);
+}
+.dna-stats dd {
+  font: 1.6rem var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+#dna button {
+  cursor: pointer;
+  color: var(--color-ink-soft);
+}
+#dna button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.dna-modes,
+#dna-pages:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  font-size: 0.94rem;
+}
+.dna-modes {
+  border-bottom: 1px solid var(--color-rule);
+}
+.dna-modes button {
+  padding: 0.35rem 0;
+  border-bottom: 2px solid transparent;
+}
+#dna button[aria-pressed="true"],
+#dna button:hover:enabled {
+  color: var(--color-seal);
+  border-color: currentColor;
+}
+#dna-pages {
+  margin-top: 0.5rem;
+  font: 0.75rem var(--font-mono);
+}
+#dna-pages button {
+  padding: 0.5rem 0;
+  text-decoration: underline;
+}
+.bars {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  height: 9rem;
+  gap: 3px;
+  border-bottom: 1px solid var(--color-rule-strong);
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0 calc(25% - 1px),
+    var(--color-rule) calc(25% - 1px) 25%
+  );
+}
+.bars button {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  flex-direction: column;
+  min-width: 0;
+  font: 0.68rem var(--font-mono);
+}
+.bars button::after {
+  content: "";
+  display: block;
+  width: 74%;
+  background: var(--color-verdigris);
+  height: max(3px, calc(var(--fraction) * 0.83));
+  margin-top: 4px;
+}
+.bars button:hover::after,
+.bars button.selected::after {
+  background: var(--color-seal);
+}
+.ranks button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+  text-align: left;
+  font-size: 0.95rem;
+  background: linear-gradient(
+      to right,
+      var(--color-verdigris) var(--fraction),
+      var(--color-rule) var(--fraction)
+    )
+    left bottom / 100% 2px no-repeat;
+}
+.ranks span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#dna .ranks .selected {
+  color: var(--color-seal);
+  font-weight: bold;
+}
+#dna-selection {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  .dna-modes {
+    font-size: 0.84rem;
+  }
+  .bars {
+    gap: 1px;
+  }
+  .bars button {
+    font-size: 0.6rem;
+  }
+}
