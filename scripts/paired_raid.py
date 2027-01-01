@@ -19,8 +19,9 @@ MODELS = ("human", "gpt4")
 LIMIT = 60
 
 
-def pairs():
+def eligible_sources(exclude=(), models=MODELS):
     blocked = set(pd.read_csv(RAW / "raid_eval_subset.csv", usecols=["source_id"]).source_id)
+    blocked.update(exclude)
     data = {}
     reader = csv.open_csv(RAW / "train.csv",
         read_options=csv.ReadOptions(block_size=16 << 20),
@@ -29,7 +30,7 @@ def pairs():
             "domain", "source_id", "model", "attack", "generation"]))
     for batch in reader:
         df = batch.to_pandas()
-        keep = (df.attack == "none") & df.model.isin(MODELS) & ~df.source_id.isin(blocked)
+        keep = (df.attack == "none") & df.model.isin(models) & ~df.source_id.isin(blocked)
         for row in df.loc[keep].itertuples():
             key = (row.domain, row.source_id, row.model)
             if key not in data:
@@ -39,7 +40,11 @@ def pairs():
     print("Eligible documents", len(data), flush=True)
     frame = pd.DataFrame([(*key, text) for key, text in data.items()],
                          columns=["domain", "source_id", "model", "text_norm"])
-    return select_pairs(frame, blocked)
+    return frame, blocked
+
+
+def pairs(exclude=()):
+    return select_pairs(*eligible_sources(exclude))
 
 
 def select_pairs(frame, blocked):
