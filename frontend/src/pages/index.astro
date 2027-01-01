@@ -184,7 +184,11 @@ import Disclaimer from "../components/Disclaimer.astro";
 
       <!-- results mount -->
       <div class="mt-10" data-testid="results-root">
-        <button type="button" class="btn mb-4" id="download" hidden>Download report</button>
+        <div class="mb-4 flex flex-wrap items-center gap-3" id="export-tools" hidden>
+          <button type="button" class="btn" id="download-pdf">Download PDF</button>
+          <button type="button" class="btn btn--ghost" id="download">Save HTML</button>
+          <span class="text-sm text-graphite" id="export-status" role="status"></span>
+        </div>
         <div id="results" data-results hidden></div>
         <div
           id="error"

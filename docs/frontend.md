@@ -43,6 +43,24 @@ Document-level authorship estimates, confidence and signals come from
 [the segment evaluation](experiments/phase5a-report.md) for the limitations.
 The editor supports cancellation and a 30-second timeout.
 
+## Local reports
+
+After a successful analysis, choose **Download PDF** for a print-ready A4
+report or **Save HTML** for the original expandable report. PDF generation
+loads pdf-lib on demand from the same site. The browser creates the file
+locally without another inference call or an external conversion service.
+
+The PDF includes the UTC export date, model metadata, document-level
+estimates, warnings, Writing DNA statistics and a sentence-length chart.
+Longer texts are grouped into 36 consecutive bins. Signal bars show each
+shift relative to the largest absolute shift in the result. A short text
+gets an insufficient-evidence report without probabilities or signal rows.
+The PDF excludes the draft, imported filename and repeated-word list.
+Reports still contain analysis results, so share them with care.
+
+Editing or clearing the draft invalidates the result, including any PDF
+generation still in progress.
+
 ## Configuration
 
 | Variable | Scope | Default | Meaning |

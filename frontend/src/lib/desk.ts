@@ -96,6 +96,9 @@ export function initDesk() {
   const textarea = byId<HTMLTextAreaElement>("text-input"),
     results = byId("results"),
     download = byId("download");
+  const pdf = byId<HTMLButtonElement>("download-pdf");
+  const tools = byId("export-tools");
+  const status = byId("export-status");
   const save = historyPanel();
   const updateDNA = bindDNA(textarea);
   const setPending = bindImport(textarea);
@@ -129,7 +132,9 @@ export function initDesk() {
         setPending(state.kind === "pending");
         refresh();
         byId("cancel").hidden = state.kind !== "pending";
-        download.hidden = state.kind !== "done";
+        tools.hidden = state.kind !== "done";
+        status.textContent = "";
+        pdf.disabled = false;
         if (state.kind === "done") {
           results.replaceChildren(renderResult(state.result));
           results.scrollTop = 0;
@@ -141,6 +146,37 @@ export function initDesk() {
     },
   );
   refresh();
+  pdf.onclick = async () => {
+    const snapshot = workspace.currentState;
+    if (snapshot.kind !== "done" || pdf.disabled) return;
+    pdf.disabled = true;
+    status.textContent = "Preparing PDF in this browser…";
+    try {
+      const { createReport, reportStats } = await import("./pdf-report");
+      if (workspace.currentState !== snapshot) return;
+      const bytes = await createReport(
+        snapshot.result,
+        reportStats(updateDNA()),
+      );
+      if (workspace.currentState !== snapshot) return;
+      const url = URL.createObjectURL(
+        new Blob([new Uint8Array(bytes)], { type: "application/pdf" }),
+      );
+      const link = document.createElement("a");
+      link.href = url;
+      link.download =
+        "WriteTrace-report-" + new Date().toISOString().slice(0, 10) + ".pdf";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      status.textContent = "PDF prepared. Your source text is excluded.";
+    } catch {
+      if (workspace.currentState === snapshot)
+        status.textContent =
+          "Could not create the PDF. Try again or save the HTML report.";
+    } finally {
+      if (workspace.currentState === snapshot) pdf.disabled = false;
+    }
+  };
   download.onclick = () => {
     const report = results.cloneNode(true) as HTMLElement;
     report.querySelectorAll("details").forEach((d) => (d.open = true));
