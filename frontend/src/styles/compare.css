@@ -136,3 +136,33 @@
   background: var(--color-verdigris);
   outline: 1px solid var(--color-paper);
 }
+#revision-review {
+  padding: 1rem;
+  border-block: 1px solid var(--color-rule);
+}
+#revision-text {
+  position: relative;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: min(45vh, 24rem);
+  overflow: auto;
+  line-height: 1.95;
+  padding: 1rem;
+  background: var(--color-paper-deep);
+}
+#revision-text ins, #revision-text del {
+  color: var(--color-verdigris);
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  text-decoration-thickness: 1.5px;
+}
+#revision-text del {
+  color: var(--color-seal);
+}
+#revision-text ins {
+  text-underline-offset: 3px;
+}
+#revision-text [aria-current] {
+  outline: 1px solid var(--color-ink-soft);
+  outline-offset: 2px;
+  box-decoration-break: clone;
+}

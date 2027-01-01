@@ -1,3 +1,4 @@
+import { bindRevisions } from "./revisions";
 import { readDocument } from "./documents";
 import { MAX_TEXT_CHARS } from "./types";
 import type { profile } from "./dna";
@@ -45,6 +46,9 @@ export function bindComparison(editor: HTMLTextAreaElement) {
     busy = false;
   let draft: Sample | null = null;
   let dna: ReturnType<typeof profile>;
+  let snapshotNumber = 0;
+  const snapshot = button("ref-snapshot");
+  const review = bindRevisions(editor, input);
   const current = () => refs[active]!;
   function draw() {
     const valid = eligible(
@@ -53,6 +57,15 @@ export function bindComparison(editor: HTMLTextAreaElement) {
     );
     const selected = current().stats;
     const title = current().name || "Sample " + (active + 1);
+    snapshot.disabled =
+      busy ||
+      !draft ||
+      (refs.length >= MAX_SAMPLES && refs.every((r) => r.text.trim()));
+    review.update(
+      !panel.hidden && !useBaseline && !!draft && !!selected && !busy
+        ? title
+        : null,
+    );
     const summary = get("style-summary"),
       caution = get("style-caution");
     single.setAttribute("aria-pressed", String(!useBaseline));
@@ -220,7 +233,10 @@ export function bindComparison(editor: HTMLTextAreaElement) {
       select(active);
       if (!editor.value.trim()) editor.focus();
       else input.focus();
-    } else draft = null;
+    } else {
+      draft = null;
+      review.update(null);
+    }
   };
   input.oninput = () => {
     refs[active] = reference(input.value, current().name);
@@ -228,6 +244,20 @@ export function bindComparison(editor: HTMLTextAreaElement) {
     upload.disabled =
       refs.length >= MAX_SAMPLES && refs.every((r) => r.text.trim());
     draw();
+  };
+  snapshot.onclick = () => {
+    if (snapshot.disabled) return;
+    const free = refs.findIndex((r) => !r.text.trim());
+    const index = free < 0 ? refs.length : free;
+    refs[index] = reference(
+      editor.value,
+      "Draft snapshot " + ++snapshotNumber,
+      "Captured in this tab. Edit the main draft to see changes below.",
+    );
+    useBaseline = false;
+    select(index);
+    review.open();
+    editor.focus();
   };
   add.onclick = () => {
     refs.push(reference());

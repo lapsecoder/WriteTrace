@@ -12,6 +12,7 @@ WriteTrace estimates whether a piece of writing shows stylistic patterns *associ
 - 5-level classification: Likely human · Mostly human · Mixed/uncertain · Mostly machine · Likely machine
 - Confidence + an explicit **insufficient evidence** state for short texts
 - Stylometric signal families contributing to the estimate (model-level, not per-sentence verdicts)
+- Revision review in **Compare writing**. Capture a draft in the current tab or import an earlier version, then step through changes and jump to edits. Samples stay out of analysis requests, history and reports.
 - Browser-only paragraph review with sentence lengths, duplicate detection and direct editing. [Segment evaluation](docs/experiments/phase5a-report.md) found paragraph-level authorship estimates unreliable.
 
 ## 2. Why this project exists
