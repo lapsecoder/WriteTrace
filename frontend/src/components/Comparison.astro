@@ -7,8 +7,10 @@
   <div class="flex flex-wrap items-center gap-3 my-4">
     <input id="ref-files" type="file" multiple hidden accept=".txt,.md,.markdown,.docx,.pdf" />
     <button type="button" class="btn btn--ghost" id="ref-import">Import samples</button>
+    <button type="button" class="ref-link" id="ref-snapshot">Capture draft</button>
     <button type="button" class="ref-link" id="ref-add">+ Add sample</button>
   </div>
+  <p class="text-sm text-graphite mb-3">Capture your draft as a sample before editing. Review changes below as you write.</p>
   <div id="ref-tabs" role="group" aria-label="Choose a reference sample"></div>
   <label class="block mt-3 text-sm break-all" id="ref-name" for="ref-input">Sample 1</label>
   <textarea class="field mt-2" id="ref-input" autocomplete="off" spellcheck="false" rows="7" placeholder="Paste earlier writing here…" aria-describedby="ref-count ref-status"></textarea>
