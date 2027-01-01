@@ -169,7 +169,7 @@ import Disclaimer from "../components/Disclaimer.astro";
             </dl>
             <p class="my-4 text-sm text-graphite">Reading time assumes 200 words per minute. Higher English Flesch scores suggest easier reading. Both are estimates.</p>
             <div class="flex flex-wrap gap-2">
-              <button type="button" class="btn btn--ghost" id="patterns">Paragraphs</button>
+              <button type="button" class="btn btn--ghost" id="patterns" data-paragraph-review>Paragraphs</button>
               <button type="button" class="btn btn--ghost" id="history">History</button>
               <button type="button" class="btn btn--ghost" id="theme" aria-pressed="false">Dark mode</button>
             </div>
@@ -278,8 +278,18 @@ import Disclaimer from "../components/Disclaimer.astro";
   <ol id="entries"></ol><button id="erase">Delete history</button>
 </dialog>
 <dialog id="paragraphs" aria-labelledby="paraTitle">
-  <h2 id="paraTitle">Paragraphs</h2>
-  <p>Highlighted paragraphs contain a sentence of 25 words or more. This reading aid makes no prediction about authorship.</p>
+  <h2 id="paraTitle" class="font-display">Paragraph review</h2>
+  <p class="text-sm text-graphite">Select a highlighted sentence to edit it. Highlights mark 25 words or more. Repeats ignore case and spacing. Each new line starts a paragraph. These patterns cannot establish authorship.</p>
+  <div class="review-controls" role="group" aria-label="Filter paragraphs">
+    <button type="button" data-filter="all">All</button>
+    <button type="button" data-filter="long">Long sentences</button>
+    <button type="button" data-filter="repeats">Repeats</button>
+  </div>
+  <div class="review-controls">
+    <button id="paragraph-prev" type="button">Previous</button>
+    <span id="paragraph-range" role="status"></span>
+    <button id="paragraph-next" type="button">Next</button>
+  </div>
   <div id="passages"></div>
 </dialog>
 </BaseLayout>

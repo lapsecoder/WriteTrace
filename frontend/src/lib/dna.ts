@@ -153,25 +153,7 @@ export function bindDNA(editor: HTMLTextAreaElement) {
         const hit = entry.hits[cursor]!;
         plot.querySelector(".selected")?.classList.remove("selected");
         button.classList.add("selected");
-        editor.focus({ preventScroll: true });
-        editor.setSelectionRange(hit.start, hit.end);
-        // Measure the wrapped prefix using an offscreen copy of the editor.
-        const mirror = editor.cloneNode(false) as HTMLTextAreaElement;
-        mirror.removeAttribute("id");
-        mirror.removeAttribute("name");
-        mirror.style.cssText =
-          "position:fixed;visibility:hidden;top:0;min-height:0;height:0;overflow:hidden;width:" +
-          editor.clientWidth +
-          "px";
-        mirror.value = editor.value.slice(0, hit.start) + "|";
-        editor.after(mirror);
-        editor.scrollTop = Math.max(
-          0,
-          mirror.scrollHeight - editor.clientHeight / 2,
-        );
-        mirror.remove();
-        if (editor.getBoundingClientRect().bottom < 0)
-          editor.scrollIntoView({ block: "center" });
+        selectSpan(editor, hit);
         get("dna-selection").textContent =
           isRhythm || mode === "structure"
             ? description
@@ -218,4 +200,23 @@ export function bindDNA(editor: HTMLTextAreaElement) {
     render();
     return data;
   };
+}
+
+export function selectSpan(editor: HTMLTextAreaElement, hit: Span) {
+  editor.focus({ preventScroll: true });
+  editor.setSelectionRange(hit.start, hit.end);
+  // Measure the wrapped prefix using an offscreen copy of the editor.
+  const mirror = editor.cloneNode(false) as HTMLTextAreaElement;
+  mirror.removeAttribute("id");
+  mirror.removeAttribute("name");
+  mirror.style.cssText =
+    "position:fixed;visibility:hidden;top:0;min-height:0;height:0;overflow:hidden;width:" +
+    editor.clientWidth +
+    "px";
+  mirror.value = editor.value.slice(0, hit.start) + "|";
+  editor.after(mirror);
+  editor.scrollTop = Math.max(0, mirror.scrollHeight - editor.clientHeight / 2);
+  mirror.remove();
+  if (editor.getBoundingClientRect().bottom < 0)
+    editor.scrollIntoView({ block: "center" });
 }
