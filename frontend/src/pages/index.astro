@@ -1,5 +1,8 @@
 ---
 import "../styles/desk.css";
+import Comparison from "../components/Comparison.astro";
+import StyleTable from "../components/StyleTable.astro";
+import "../styles/compare.css";
 import WritingDNA from "../components/WritingDNA.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Masthead from "../components/Masthead.astro";
@@ -67,7 +70,7 @@ import Disclaimer from "../components/Disclaimer.astro";
       <div class="rule-double"></div>
       <div class="flex flex-wrap items-baseline justify-between gap-4 pt-6">
         <h2 class="font-display text-[1.75rem]">The analysis desk</h2>
-        <p class="micro">paste or compose · then analyse</p>
+        <button type="button" class="btn btn--ghost" id="compare-toggle" aria-controls="references style-comparison" aria-expanded="false">Compare writing</button>
       </div>
 
       <div class="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-12">
@@ -174,6 +177,7 @@ import Disclaimer from "../components/Disclaimer.astro";
 
         <aside class="sheet min-w-0 self-start p-5 sm:p-6" aria-label="Writing insights">
           <WritingDNA />
+          <Comparison />
           <details class="mt-6 rule-top pt-4 text-[0.9375rem] text-ink-soft">
             <summary class="micro cursor-pointer">Privacy &amp; document handling</summary>
             <p class="mt-3">Files stay on your device. Only choosing Analyse text sends the editor text to the configured WriteTrace server. It processes the text without intentionally saving it. Optional history stores dates, word counts and results in this browser.</p>
@@ -181,6 +185,8 @@ import Disclaimer from "../components/Disclaimer.astro";
           </details>
         </aside>
       </div>
+
+      <StyleTable />
 
       <!-- results mount -->
       <div class="mt-10" data-testid="results-root">
