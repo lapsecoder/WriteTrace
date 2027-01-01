@@ -43,6 +43,34 @@ Document-level authorship estimates, confidence and signals come from
 [the segment evaluation](experiments/phase5a-report.md) for the limitations.
 The editor supports cancellation and a 30-second timeout.
 
+## Comparing writing styles
+
+Select **Compare writing** at the analysis desk. Enter the current draft in
+the main editor. Paste a reference into the second editor or choose up to
+five files with **Import samples**. The same format and file limits apply
+to each reference. A failed batch leaves existing samples unchanged.
+**Selected sample** shows draft minus reference for each measure.
+
+**Personal baseline** compares the draft against the median and observed
+range of three to five distinct samples. Use at least 50 words per document
+and choose similar topics and genres. Each eligible sample counts once.
+Duplicates are identified after normalizing Unicode, whitespace and case.
+Copies of the draft are excluded. This comparison cannot verify authorship,
+detect plagiarism or determine AI use.
+
+The six measures cover mean sentence length, its population standard
+deviation, average distinct word count in complete 50-word blocks, long
+words and commas per 100 words, and sentences containing question marks
+per 100 sentences. A dash indicates insufficient data. The dot represents
+the draft and each tick a reference. Each row has its own scale.
+
+Reference text and filenames stay in tab memory while switching views.
+Removing the samples or reloading the page clears them. No reference data
+is included in history, exports or inference requests. The existing
+**Analyse text** action continues to submit only the main draft.
+Comparison uses the browser's built-in text processing and adds no paid
+services or dependencies.
+
 ## Local reports
 
 After a successful analysis, choose **Download PDF** for a print-ready A4

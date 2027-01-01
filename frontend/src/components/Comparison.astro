@@ -1,0 +1,25 @@
+<section id="references" hidden aria-labelledby="reference-heading">
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <h3 id="reference-heading" class="font-display text-[1.65rem]">Reference writing</h3>
+    <span class="micro text-verdigris">Local only</span>
+  </div>
+  <p class="mt-2 text-sm text-graphite">Paste a sample or import up to five PDF, DOCX, TXT or Markdown files. Use three to five distinct samples of 50+ words for a personal baseline.</p>
+  <div class="flex flex-wrap items-center gap-3 my-4">
+    <input id="ref-files" type="file" multiple hidden accept=".txt,.md,.markdown,.docx,.pdf" />
+    <button type="button" class="btn btn--ghost" id="ref-import">Import samples</button>
+    <button type="button" class="ref-link" id="ref-add">+ Add sample</button>
+  </div>
+  <div id="ref-tabs" role="group" aria-label="Choose a reference sample"></div>
+  <label class="block mt-3 text-sm break-all" id="ref-name" for="ref-input">Sample 1</label>
+  <textarea class="field mt-2" id="ref-input" autocomplete="off" spellcheck="false" rows="7" placeholder="Paste earlier writing here…" aria-describedby="ref-count ref-status"></textarea>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <span id="ref-count" class="micro"></span>
+    <button type="button" class="ref-link" id="ref-remove">Remove sample</button>
+  </div>
+  <p id="ref-status" class="text-sm text-seal mt-2" role="status"></p>
+  <p class="text-sm text-graphite mt-3">Samples stay in this tab. They are excluded from analysis requests, history and reports.</p>
+  <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
+    <a href="#style-comparison" class="ref-link">View comparison ↓</a>
+    <button type="button" class="ref-link" id="ref-reset">Clear all samples</button>
+  </div>
+</section>

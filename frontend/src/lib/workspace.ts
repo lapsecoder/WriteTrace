@@ -158,6 +158,8 @@ export class AnalyzeWorkspace {
     });
     this.el.example?.addEventListener("click", () => {
       this.el.textarea.value = EXAMPLE_TEXT;
+      this.el.textarea.setSelectionRange(0, 0);
+      this.el.textarea.scrollTop = 0;
       this.el.textarea.focus();
       this.syncText();
     });

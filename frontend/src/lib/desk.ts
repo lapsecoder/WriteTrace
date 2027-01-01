@@ -1,3 +1,4 @@
+import { bindComparison } from "./compare";
 import { bindDNA, profile } from "./dna";
 import { bindImport } from "./documents";
 import { AnalyzeWorkspace } from "./workspace";
@@ -101,9 +102,11 @@ export function initDesk() {
   const status = byId("export-status");
   const save = historyPanel();
   const updateDNA = bindDNA(textarea);
+  const compare = bindComparison(textarea);
   const setPending = bindImport(textarea);
   const refresh = () => {
     const dna = updateDNA();
+    compare(dna);
     byId("dna-words").textContent = String(dna.words);
     for (const [id, value] of Object.entries(
       metrics(dna.words ? textarea.value : "", dna),
