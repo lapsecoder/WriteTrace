@@ -15,9 +15,10 @@ export interface TextStats {
 }
 
 export function textStats(text: string): TextStats {
-  const characters = text.length;
+  // Python and Pydantic count Unicode code points, including astral symbols.
+  const characters = Array.from(text).length;
   const words = text.trim().length === 0 ? 0 : text.trim().split(/\s+/).length;
-  const nonWhitespace = text.replace(/\s/g, "").length;
+  const nonWhitespace = Array.from(text.replace(/\s/g, "")).length;
   return { characters, words, nonWhitespace };
 }
 

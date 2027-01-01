@@ -1,40 +1,47 @@
 # WriteTrace Frontend
 
-The Astro frontend for WriteTrace. It is a **document-level analysis workspace**
-built around a paper-and-forensics editorial aesthetic, and it renders only what
-the backend actually returns.
+The Astro 7 workspace uses TypeScript and Tailwind CSS 4. It keeps the
+editorial design and uses local system fonts. Browser features work without
+paid services or external document APIs.
 
-- Stack: **Astro 7** (static output), **TypeScript 5.9**, **Tailwind CSS 4**.
-- No UI framework: the editing + results flow is driven by one small,
-  framework-free controller (`src/lib/workspace.ts`) and one isomorphic
-  renderer (`src/lib/render-result.ts`). Total shipped JavaScript is ~20 KB.
-- **No remote assets.** Typography uses system font stacks; the paper grain is
-  an inline SVG turbulence filter; there are no web-font, image, or script
-  requests at runtime.
+## Document import
 
-## What it does
+Choose **Import document** or drop one file on the form. Review the editable
+text before choosing **Analyse text**. Replacing a nonempty draft requires
+confirmation. Failed or stale imports leave the editor unchanged.
 
-1. The user writes or pastes text into a large, accessible editor with live
-   word/character counts.
-2. On submit, the page validates locally (mirroring the backend rules) and then
-   calls `POST /api/v1/analyze`.
-3. The real response is rendered as an editorial "reading": label, calibrated
-   probabilities, decision, confidence, evidence state, warnings, provenance and
-   the signals the backend returned.
+- Files are limited to 10 MB and extracted text to 30,000 Unicode code points.
+- PDF.js reads selectable text on up to 100 pages. Image scans need OCR
+  beforehand. Review multi-column order and line breaks. Unlock protected
+  PDFs before importing.
+- DOCX uses fflate to extract the main Word XML body (up to 8 MB of XML).
+  Headers, footers, embedded objects and formatting are excluded.
+- TXT, MD and Markdown preserve the original markup. Use UTF-8 or UTF-16 with
+  a byte order mark. Line endings are normalized in the editor.
 
-## What it deliberately does NOT do
+The PDF worker and parsers load from the same site on demand. Neither the
+file nor its name is sent to the analysis service. The editor text is posted
+to the configured backend only on submission. Optional local history keeps
+up to ten summaries, with date, word count and result. Turning it off clears
+them. The page does not save the draft to browser storage.
 
-- **No segment/paragraph verdicts.** `AnalyzeResponse.segments` is always
-  `[]`. Phase 5A (`docs/experiments/phase5a-report.md`) trained and evaluated a
-  dedicated segment model and found segment scores unreliable outside the
-  training distribution (OOD segment AUC near chance; short segments
-  over-confident). No paragraph highlighting or per-paragraph authorship is
-  shown or implied.
-- **No fabricated data.** Probabilities, confidences, signals and warnings are
-  rendered verbatim from the API. Nothing is simulated, sampled, or delayed.
-- **No tracking.** No analytics, telemetry, cookies, `localStorage`,
-  `sessionStorage`, or third-party API calls. Submitted text lives only in the
-  page's memory and is sent to the configured backend.
+## Writing DNA
+
+The browser updates the style panel as the draft changes. Select a sentence
+bar or paragraph to locate it in the editor. Select a repeated word or
+punctuation mark again to move to its next occurrence. Paging preserves
+document order for rhythm and structure, and frequency order for counts.
+
+Sentence lengths use English sentence segmentation. Variation is population
+standard deviation in words. Vocabulary counts ignore case, and the repeated
+word list excludes terms shorter than four characters. The unique ratio uses
+all tokens. Each nonempty line with words is counted as a paragraph.
+These descriptive statistics can differ from the model's tokenizer.
+
+Document-level authorship estimates, confidence and signals come from
+`POST /api/v1/analyze`. No paragraph authorship scores are shown. See
+[the segment evaluation](experiments/phase5a-report.md) for the limitations.
+The editor supports cancellation and a 30-second timeout.
 
 ## Configuration
 

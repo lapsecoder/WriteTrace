@@ -124,25 +124,38 @@ async function request<T>(
   init: RequestInit & { expectStatus?: number[] } = {},
 ): Promise<T> {
   let response: Response;
+  let text: string;
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  if (init.signal?.aborted) cancel();
+  else init.signal?.addEventListener("abort", cancel, { once: true });
+  const timer = setTimeout(() => controller.abort("timeout"), 30_000);
   try {
     response = await fetch(resolveApiUrl(path), {
       ...init,
+      signal: controller.signal,
       headers: {
         "content-type": "application/json",
         accept: "application/json",
         ...(init.headers ?? {}),
       },
     });
+    text = await response.text();
   } catch {
+    if (controller.signal.reason === "timeout") {
+      throw new ApiError("The request timed out after 30 seconds. Please try again.", "network");
+    }
     // Deliberately does NOT include the submitted text in the message.
     throw new ApiError(
       "Could not reach the WriteTrace backend. Make sure it is running " +
         `(expected ${resolveApiUrl("/api/v1/health")}).`,
       "network",
     );
+  } finally {
+    clearTimeout(timer);
+    init.signal?.removeEventListener("abort", cancel);
   }
 
-  const text = await response.text();
   let body: unknown = null;
   if (text.length > 0) {
     body = parseJson(text);

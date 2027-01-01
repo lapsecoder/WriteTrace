@@ -52,6 +52,7 @@ export type WorkspaceState =
 /** Injected so tests can drive the controller without touching the network. */
 export interface WorkspaceDeps {
   send?: typeof analyze;
+  onChange?: (state: WorkspaceState) => void;
 }
 
 const MAX_SIGNALS = 8;
@@ -132,7 +133,7 @@ export class AnalyzeWorkspace {
   private state: WorkspaceState = { kind: "idle" };
   private inFlight: AbortController | null = null;
 
-  constructor(elements: WorkspaceElements, deps: WorkspaceDeps = {}) {
+  constructor(elements: WorkspaceElements, private readonly deps: WorkspaceDeps = {}) {
     this.el = elements;
     this.send = deps.send ?? analyze;
     this.bind();
@@ -161,6 +162,7 @@ export class AnalyzeWorkspace {
       this.syncText();
     });
     this.el.clear?.addEventListener("click", () => {
+      this.abort();
       this.el.textarea.value = "";
       this.el.textarea.focus();
       this.setState({ kind: "idle" });
@@ -202,7 +204,7 @@ export class AnalyzeWorkspace {
     // would leave Analyse enabled.
     this.updateSubmitEnabled();
 
-    if (this.state.kind === "pending" || this.state.kind === "done") return;
+    if (this.state.kind === "pending") return;
 
     const check = validateText(this.el.textarea.value);
     if (!check.ok && this.el.textarea.value.trim().length > 0) {
@@ -243,30 +245,31 @@ export class AnalyzeWorkspace {
         },
         controller.signal,
       );
+      if (this.inFlight !== controller) return this.state;
       this.setState({ kind: "done", result });
       return this.state;
     } catch (err) {
+      if (this.inFlight !== controller) return this.state;
       const { message, detail } = describeApiError(err);
       this.setState({ kind: "failed", message, detail });
       return this.state;
     } finally {
-      this.inFlight = null;
-      // The editor keeps the user's text in every outcome (success included).
-      if (this.el.textarea.value !== submitted) {
-        this.el.textarea.value = submitted;
-      }
+      if (this.inFlight === controller) this.inFlight = null;
     }
   }
 
   /** Abort any in-flight request (used on teardown/navigation). */
   abort(): void {
-    this.inFlight?.abort();
+    if (!this.inFlight) return;
+    this.inFlight.abort();
     this.inFlight = null;
+    this.setState({ kind: "idle" });
   }
 
   private setState(next: WorkspaceState): void {
     this.state = next;
     this.render();
+    this.deps.onChange?.(next);
   }
 
   /**
@@ -299,6 +302,7 @@ export class AnalyzeWorkspace {
   private render(): void {
     const s = this.state;
     this.el.submit.setAttribute("aria-busy", s.kind === "pending" ? "true" : "false");
+    if (this.el.example) this.el.example.disabled = s.kind === "pending";
     this.el.textarea.readOnly = s.kind === "pending";
     this.updateSubmitEnabled();
 

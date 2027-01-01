@@ -283,3 +283,18 @@ describe("API URL composition", () => {
     });
   });
 });
+it("times out even when the response body stalls", async () => {
+  vi.useFakeTimers();
+  try {
+    fetchMock.mockImplementation((_url, { signal }: RequestInit) => ({
+      text: () => new Promise((_, reject) => {
+        signal!.addEventListener("abort", () => reject(signal!.reason));
+      }),
+    }));
+    const check = expect(analyze({ text: "draft" })).rejects.toThrow(/timed out/);
+    await vi.advanceTimersByTimeAsync(30_000);
+    await check;
+  } finally {
+    vi.useRealTimers();
+  }
+});

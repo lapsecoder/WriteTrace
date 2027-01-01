@@ -872,3 +872,48 @@ describe("submit button state tracks the editor content", () => {
     expect(state.kind).toBe("invalid");
   });
 });
+
+describe("Analysis lifecycle", () => {
+  it("ignores a late response after clearing and starting a new draft", async () => {
+    let resolve!: (value: AnalyzeResponse) => void;
+    const w = mountWorkspace(() => new Promise<AnalyzeResponse>(done => { resolve = done; }));
+    const desk = new AnalyzeWorkspace(w.elements, { send: w.send });
+    w.textarea.value = "first draft";
+    const request = desk.submit();
+    expect(w.elements.example.disabled).toBe(true);
+    w.elements.clear.click();
+    w.textarea.value = "new draft";
+    w.textarea.dispatchEvent(new Event("input"));
+    resolve(okResponse);
+    await request;
+    expect(desk.currentState.kind).toBe("idle");
+    expect(desk.text).toBe("new draft");
+    expect(w.results.hidden).toBe(true);
+  });
+
+  it("dismisses the previous result when the text changes", async () => {
+    const w = mountWorkspace(async () => okResponse);
+    const desk = new AnalyzeWorkspace(w.elements, { send: w.send });
+    w.textarea.value = "first draft";
+    await desk.submit();
+    expect(w.results.hidden).toBe(false);
+    w.elements.example.click();
+    expect(w.results.hidden).toBe(true);
+  });
+});
+
+it("cancels a request without clearing the draft or surfacing its error", async () => {
+  const w = mountWorkspace((_payload, signal) => new Promise((_, reject) => {
+    signal!.addEventListener("abort", () => reject(new Error("cancelled")));
+  }));
+  const desk = new AnalyzeWorkspace(w.elements, { send: w.send });
+  w.textarea.value = "keep me";
+  const pending = desk.submit();
+  desk.abort();
+  await pending;
+  expect(desk.currentState.kind).toBe("idle");
+  expect(w.textarea.readOnly).toBe(false);
+  expect(w.textarea.value).toBe("keep me");
+  expect(w.error.hidden).toBe(true);
+  expect(w.submit.disabled).toBe(false);
+});
