@@ -1,0 +1,169 @@
+{
+  "model": "hgb_syn",
+  "version": "final-v1",
+  "calibrator": "platt",
+  "threshold": 0.5,
+  "minWords": 50,
+  "mixed": [
+    0.4,
+    0.6
+  ],
+  "sets": {
+    "MAGE": {
+      "total": [
+        16712,
+        30431
+      ],
+      "likely_human": [
+        11483,
+        756
+      ],
+      "mostly_human": [
+        2286,
+        1049
+      ],
+      "mixed": [
+        1305,
+        1432
+      ],
+      "mostly_machine": [
+        943,
+        2310
+      ],
+      "likely_machine": [
+        695,
+        24884
+      ]
+    },
+    "HC3": {
+      "total": [
+        34906,
+        25865
+      ],
+      "likely_human": [
+        15054,
+        983
+      ],
+      "mostly_human": [
+        6155,
+        1460
+      ],
+      "mixed": [
+        4863,
+        1961
+      ],
+      "mostly_machine": [
+        4672,
+        3107
+      ],
+      "likely_machine": [
+        4162,
+        18354
+      ]
+    },
+    "RAID clean": {
+      "total": [
+        7895,
+        7873
+      ],
+      "likely_human": [
+        3882,
+        737
+      ],
+      "mostly_human": [
+        1405,
+        607
+      ],
+      "mixed": [
+        922,
+        646
+      ],
+      "mostly_machine": [
+        803,
+        899
+      ],
+      "likely_machine": [
+        883,
+        4984
+      ]
+    },
+    "GPT-4": {
+      "total": [
+        758,
+        760
+      ],
+      "likely_human": [
+        378,
+        151
+      ],
+      "mostly_human": [
+        113,
+        131
+      ],
+      "mixed": [
+        68,
+        129
+      ],
+      "mostly_machine": [
+        76,
+        128
+      ],
+      "likely_machine": [
+        123,
+        221
+      ]
+    },
+    "GPT-4 paraphrase": {
+      "total": [
+        758,
+        1585
+      ],
+      "likely_human": [
+        378,
+        485
+      ],
+      "mostly_human": [
+        113,
+        297
+      ],
+      "mixed": [
+        68,
+        248
+      ],
+      "mostly_machine": [
+        76,
+        231
+      ],
+      "likely_machine": [
+        123,
+        324
+      ]
+    },
+    "RAID paraphrase": {
+      "total": [
+        350,
+        7714
+      ],
+      "likely_human": [
+        124,
+        995
+      ],
+      "mostly_human": [
+        52,
+        891
+      ],
+      "mixed": [
+        58,
+        896
+      ],
+      "mostly_machine": [
+        44,
+        1205
+      ],
+      "likely_machine": [
+        72,
+        3727
+      ]
+    }
+  }
+}

@@ -311,3 +311,11 @@ def test_numbered_dialogue_warns_without_changing_model_input(client):
     assert result["machine_probability"] == round(client.app.state.predictor.score(text), 6)
     ordinary = _analyze(client, NORMAL_TEXT, include_signals=False).json()
     assert not any("transcript" in warning for warning in ordinary["warnings"])
+
+
+def test_repeated_passage_caution_preserves_score(client):
+    text = "The river was quiet and the little boats had already gone home. " * 7
+    result = _analyze(client, text, include_signals=False).json()
+    assert any("eight-word sequences" in warning for warning in result["warnings"])
+    assert result["machine_probability"] == round(client.app.state.predictor.score(text), 6)
+    assert result["status"] == "ok"

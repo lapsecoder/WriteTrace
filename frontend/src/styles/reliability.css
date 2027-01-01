@@ -1,0 +1,54 @@
+.reliability {
+  margin-top: 1.5rem;
+  padding: 1.1rem 1.25rem;
+  border-left: 3px solid var(--color-verdigris);
+  background: var(--color-paper);
+  font-size: 0.96rem;
+  color: var(--color-ink-soft);
+}
+.reliability.caution {
+  border-color: var(--color-seal);
+}
+.reliability h3 {
+  font-size: 1.25rem;
+  margin: 0.25rem 0 0.45rem;
+}
+.reliability summary {
+  cursor: pointer;
+  color: var(--color-verdigris);
+  margin-top: 0.65rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.reliability table {
+  width: 100%;
+  margin: 0.8rem 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.reliability th,
+.reliability td {
+  text-align: right;
+  padding: 0.55rem 0.2rem;
+  border-bottom: 1px solid var(--color-rule);
+  overflow-wrap: anywhere;
+}
+.reliability th:first-child {
+  text-align: left;
+}
+.reliability small {
+  display: block;
+  color: var(--color-graphite);
+  font-size: 0.8rem;
+}
+@media (max-width: 540px) {
+  .reliability {
+    padding: 0.8rem;
+  }
+  .reliability table,
+  .reliability small {
+    font-size: 0.76rem;
+  }
+}
