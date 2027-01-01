@@ -38,7 +38,7 @@ from .explain import format_explanation, load_reference, local_contributions, ph
 from .experiments.phase3 import FINAL_DIR, load_final
 from .features.extract import FEATURE_FAMILIES, extract_many, split_sentences
 from .preprocessing.dialogue import is_numbered_dialogue
-from .preprocessing.normalize import looks_english, normalize_text, word_count
+from .preprocessing.normalize import WORD_RE, looks_english, normalize_text, word_count
 from .segmentation import (DEFAULT_POLICY, SegmentationPolicy, Segment,
                            coverage_report, segment_text)
 
@@ -207,6 +207,16 @@ class PredictionResult:
 # --------------------------------------------------------------------------
 # presentation policy (documented; separate from model output)
 # --------------------------------------------------------------------------
+
+def repeated_passages(text: str) -> bool:
+    """Flag heavy exact reuse. This diagnostic never changes the model score."""
+    tokens = WORD_RE.findall(text.casefold())
+    if len(tokens) < 50:
+        return False
+    windows = len(tokens) - 7
+    unique = {tuple(tokens[i:i + 8]) for i in range(windows)}
+    return 2 * len(unique) <= windows
+
 
 def presentation_label(p: float, evidence_sufficient: bool,
                        mixed_band: tuple[float, float] | None) -> str:
@@ -443,6 +453,11 @@ class Predictor:
                 f"mixed band [{band[0]}, {band[1]}]"
                 + (f" where observed validation accuracy was only {acc}"
                    if acc is not None else ""))
+        if not abstain and repeated_passages(nt):
+            warnings.append(
+                "At least half of the eight-word sequences repeat. Copies of "
+                "the same passage add little independent evidence. Review "
+                "refrains, templates or accidental duplicates before relying on this score.")
         if is_numbered_dialogue(nt):
             warnings.append(
                 "This looks like a transcript. Repeated speaker labels and "

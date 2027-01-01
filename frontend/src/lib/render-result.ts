@@ -6,6 +6,8 @@
  * or a second templating language. Escaping is centralised in `escapeHtml`;
  * values come only from the API response.
  */
+import { isAbstention, reading, reliability } from "./reliability";
+export { isAbstention } from "./reliability";
 import type { AnalyzeResponse, Signal } from "./types";
 import {
   DECISION_COPY,
@@ -102,19 +104,24 @@ function probabilityBlock(r: AnalyzeResponse, tone: string): string {
     </div>`;
 }
 
-/**
- * True when the backend declined to read the text.
- *
- * Covers every signal the v1 contract can use: the explicit flag, an `abstain`
- * decision, and the response status. Treating an abstention as a verdict is the
- * failure this guards against, so the check is deliberately broad.
- */
-export function isAbstention(r: AnalyzeResponse): boolean {
-  return (
-    !r.evidence_sufficient ||
-    r.decision === "abstain" ||
-    r.status === "insufficient_evidence"
-  );
+function reliabilityBlock(r: AnalyzeResponse): string {
+  const view = reliability(r);
+  if (!view) return "";
+  const cell = (rate: {percent:string; count:number; total:number}) =>
+    `<td>${rate.percent}<small>${formatCount(rate.count)} of ${formatCount(rate.total)}</small></td>`;
+  return `<section class="reliability ${view.caution ? "caution" : ""}" data-testid="reliability">
+    <p class="micro">Reading reliability</p>
+    <h3>${view.title}</h3>
+    <p>${view.advice}</p>
+    ${view.rows.length ? `<p class="mt-2">${view.summary} These group rates cannot predict the error risk for an individual document.</p>
+    <details><summary>Compare benchmark results</summary>
+      <table><caption class="mt-3 text-left">Share of each group labelled “${escapeHtml(view.headline)}”</caption>
+        <thead><tr><th scope="col">Benchmark</th><th scope="col">Human texts</th><th scope="col">AI texts</th></tr></thead>
+        <tbody>${view.rows.map(row=>`<tr><th scope="row">${escapeHtml(row.name)}</th>${cell(row.human)}${cell(row.machine)}</tr>`).join("")}</tbody>
+      </table>
+      <p class="text-sm">Each column uses known examples of at least 50 words. The two GPT-4 sets share human examples.</p>
+    </details>` : ""}
+  </section>`;
 }
 
 /**
@@ -142,9 +149,9 @@ function rawEstimateBlock(r: AnalyzeResponse): string {
 }
 
 export function renderResultHtml(r: AnalyzeResponse): string {
-  const copy = labelCopy(r.label);
+  const copy = labelCopy(reading(r));
   const abstained = isAbstention(r);
-  const mixed = r.mixed_low_confidence;
+  const mixed = reading(r) === "mixed";
 
   const stamp = abstained
     ? `no verdict`
@@ -192,7 +199,7 @@ export function renderResultHtml(r: AnalyzeResponse): string {
       : "";
 
   const confidenceCell =
-    r.confidence === null
+    abstained || r.confidence === null
       ? "not reported (insufficient evidence)"
       : formatProbability(r.confidence);
 
@@ -208,6 +215,7 @@ export function renderResultHtml(r: AnalyzeResponse): string {
       </header>
       ${insufficient}
       ${mixedNote}
+      ${reliabilityBlock(r)}
       <div class="mt-8 grid gap-8 border-t border-rule pt-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <section aria-label="${abstained ? "Raw model output (not interpretable)" : "Probability estimate"}">
           ${
@@ -216,7 +224,7 @@ export function renderResultHtml(r: AnalyzeResponse): string {
               : probabilityBlock(r, copy.tone)
           }
           <dl class="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
-            <div><dt class="micro">decision</dt><dd class="mt-1 text-[0.9375rem]" data-testid="decision">${escapeHtml(abstained ? "No verdict — abstained (below the evidence threshold)" : DECISION_COPY[r.decision] ?? r.decision)}</dd></div>
+            <div><dt class="micro">decision</dt><dd class="mt-1 text-[0.9375rem]" data-testid="decision">${escapeHtml(abstained ? "No verdict — abstained (below the evidence threshold)" : mixed ? "Undecided" : DECISION_COPY[r.decision] ?? r.decision)}</dd></div>
             <div><dt class="micro">confidence</dt><dd class="mt-1 text-[0.9375rem]" data-testid="confidence">${escapeHtml(confidenceCell)}</dd></div>
             <div><dt class="micro">words</dt><dd class="mt-1 text-[0.9375rem] tabular-nums" data-testid="word-count">${formatCount(r.word_count)}</dd></div>
             <div><dt class="micro">characters</dt><dd class="mt-1 text-[0.9375rem] tabular-nums">${formatCount(r.text_length.characters)}</dd></div>
@@ -224,7 +232,7 @@ export function renderResultHtml(r: AnalyzeResponse): string {
             <div><dt class="micro">paragraphs</dt><dd class="mt-1 text-[0.9375rem] tabular-nums">${formatCount(r.text_length.paragraphs)}</dd></div>
           </dl>
           ${
-            r.confidence !== null
+            !abstained && r.confidence !== null
               ? `<p class="mt-5 text-[0.8125rem] leading-relaxed text-graphite">Confidence here is the leading class probability, rounded for display — it is not a separately trained confidence model.</p>`
               : ""
           }

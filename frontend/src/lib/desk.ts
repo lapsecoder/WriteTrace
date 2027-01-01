@@ -2,7 +2,8 @@ import { bindComparison } from "./compare";
 import { bindDNA, profile } from "./dna";
 import { bindImport } from "./documents";
 import { AnalyzeWorkspace } from "./workspace";
-import { renderResult, isAbstention } from "./render-result";
+import { reading } from "./reliability";
+import { renderResult } from "./render-result";
 import { labelCopy } from "./format";
 import type { AnalyzeResponse } from "./types";
 
@@ -37,7 +38,7 @@ export function summary(r: AnalyzeResponse) {
   return (
     r.word_count +
     " words · " +
-    (isAbstention(r) ? "Insufficient evidence" : labelCopy(r.label).headline)
+    labelCopy(reading(r)).headline
   );
 }
 

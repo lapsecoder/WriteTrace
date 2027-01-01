@@ -12,7 +12,7 @@ import {
   formatSigned,
   formatCount,
 } from "./format";
-import { isAbstention } from "./render-result";
+import { isAbstention, reading, reliability } from "./reliability";
 import type { AnalyzeResponse } from "./types";
 import type { profile } from "./dna";
 
@@ -153,13 +153,7 @@ export async function createReport(
   }
   start();
   const abstain = isAbstention(r);
-  const copy = labelCopy(
-    abstain
-      ? "insufficient_evidence"
-      : r.mixed_low_confidence
-        ? "mixed"
-        : r.label,
-  );
+  const copy = labelCopy(reading(r));
   text("01   /   DOCUMENT READING", L, y, 10, mono, red);
   right(
     formatCount(r.word_count) +
@@ -257,6 +251,12 @@ export async function createReport(
       !abstain || !/^(insufficient evidence|mixed\/low confidence)/i.test(w),
   );
   section("03   /   INTERPRETATION");
+  const context = reliability(r);
+  if (context) {
+    paragraph(context.title + " — " + context.advice, 11, serif, ink);
+    if (context.summary) paragraph(context.summary + " These group rates do not measure individual error risk.", 10);
+    y += 6;
+  }
   paragraph(r.disclaimer, 12, serif, ink);
   y += 6;
   for (const warning of warnings) {
