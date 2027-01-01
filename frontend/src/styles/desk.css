@@ -185,3 +185,4 @@ dialog h2 {
     font-size: 0.6rem;
   }
 }
+#export-tools[hidden] { display: none; }
